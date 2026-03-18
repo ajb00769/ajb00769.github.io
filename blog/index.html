@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Blog by Allen Jay Bercero - learnings from cloud engineering, Azure infrastructure, Terraform, DevOps, security, and AI-augmented development.">
+<meta name="keywords" content="azure blog, terraform, cloud cost optimization, devops, network security, ai augmented engineering, linux developer">
+<meta name="author" content="Allen Jay Bercero">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://ajb00769.github.io/blog/">
+<meta property="og:title" content="Blog - Allen Jay Bercero">
+<meta property="og:description" content="Learnings from building production cloud platforms: Azure cost optimization, Terraform IaC, network security, and AI-augmented engineering.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ajb00769.github.io/blog/">
+<title>Blog - Allen Jay Bercero</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="../index.html" class="nav-brand">AJB</a>
+    <button class="nav-toggle" onclick="document.querySelector('.nav-links').classList.toggle('open')" aria-label="Menu">&#9776;</button>
+    <ul class="nav-links">
+      <li><a href="../about.html">About</a></li>
+      <li><a href="../skills.html">Skills</a></li>
+      <li><a href="../experience.html">Experience</a></li>
+      <li><a href="../projects.html">Projects</a></li>
+      <li><a href="./" class="active">Blog</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="page">
+
+  <div class="blog-hero">
+    <h1>Blog</h1>
+    <p>Things I've learned building production systems, breaking stuff, and figuring it out along the way.</p>
+  </div>
+
+  <div class="content">
+    <div class="blog-listing stagger-children">
+
+      <!-- March 2026 -->
+      <a href="azure-costs.html" class="blog-card animate-child">
+        <div class="blog-meta">March 2026</div>
+        <h2>How I Cut Azure Costs by 75% by Rethinking Everything</h2>
+        <p>Migrating from VMs to Container Apps, scale-to-zero with KEDA cron scheduling, and right-sizing every service to match actual workload patterns.</p>
+        <div>
+          <span class="blog-tag">Azure</span>
+          <span class="blog-tag">Cost Optimization</span>
+          <span class="blog-tag">Container Apps</span>
+        </div>
+      </a>
+
+      <a href="network-security.html" class="blog-card animate-child">
+        <div class="blog-meta">March 2026</div>
+        <h2>Locking Down a SaaS Platform: Azure Network Security in Practice</h2>
+        <p>VNet migration, private endpoints, Key Vault RBAC vs access policies, passwordless SQL auth with managed identities, and deny-by-default networking.</p>
+        <div>
+          <span class="blog-tag">Security</span>
+          <span class="blog-tag">Azure</span>
+          <span class="blog-tag">VNet</span>
+          <span class="blog-tag">SOC 2</span>
+        </div>
+      </a>
+
+      <a href="saas-architecture.html" class="blog-card animate-child">
+        <div class="blog-meta">March 2026</div>
+        <h2>Lessons from Architecting an AI SaaS on Azure</h2>
+        <p>Container Apps internal DNS, nginx proxy pitfalls with Envoy, running multiple frontends against one API, and database migrations across private networks.</p>
+        <div>
+          <span class="blog-tag">Architecture</span>
+          <span class="blog-tag">Azure</span>
+          <span class="blog-tag">Container Apps</span>
+        </div>
+      </a>
+
+      <a href="ai-augmented.html" class="blog-card animate-child">
+        <div class="blog-meta">March 2026</div>
+        <h2>AI-Augmented Engineering: How I Ship Like a Team of 5</h2>
+        <p>How I use AI tools as force multipliers, why experience still matters more than ever, and the self-taught advantage in the age of AI.</p>
+        <div>
+          <span class="blog-tag">AI</span>
+          <span class="blog-tag">Productivity</span>
+          <span class="blog-tag">Engineering</span>
+        </div>
+      </a>
+
+      <!-- February 2026 -->
+      <a href="terraform.html" class="blog-card animate-child">
+        <div class="blog-meta">February 2026</div>
+        <h2>From Portal Clicking to 23,000 Lines of Terraform</h2>
+        <p>Why IaC matters, the pain of importing existing resources, AzureRM breaking changes, state management, and the lifecycle blocks that saved my deployments.</p>
+        <div>
+          <span class="blog-tag">Terraform</span>
+          <span class="blog-tag">IaC</span>
+          <span class="blog-tag">Azure</span>
+        </div>
+      </a>
+
+      <a href="vim-everywhere.html" class="blog-card animate-child">
+        <div class="blog-meta">February 2026</div>
+        <h2>Vim Everywhere: Why I Can't Use an Editor Without It</h2>
+        <p>VS Code, JetBrains, Zed, terminal, even Obsidian. How Vim motions became my universal interface for editing text, and why the editor doesn't matter.</p>
+        <div>
+          <span class="blog-tag">Vim</span>
+          <span class="blog-tag">Productivity</span>
+          <span class="blog-tag">Developer Tools</span>
+        </div>
+      </a>
+
+      <!-- January 2026 -->
+      <a href="linux-daily-driver.html" class="blog-card animate-child">
+        <div class="blog-meta">January 2026</div>
+        <h2>Why I Use Linux as My Daily Driver</h2>
+        <p>How Linux fluency translates to cloud and DevOps skills, Bash scripting as a superpower, dotfiles management, and building a neural network from scratch in Go.</p>
+        <div>
+          <span class="blog-tag">Linux</span>
+          <span class="blog-tag">Bash</span>
+          <span class="blog-tag">DevOps</span>
+        </div>
+      </a>
+
+    </div>
+  </div>
+
+  <div class="footer">
+    Allen Jay Bercero &bull; Full-Stack Cloud Engineer &bull;
+    <a href="../index.html">Portfolio</a> &bull;
+    <a href="https://github.com/ajb00769" target="_blank" rel="noopener">GitHub</a>
+  </div>
+
+</div>
+
+<script>
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) entry.target.classList.add('visible');
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+document.querySelectorAll('.animate-on-scroll, .stagger-children').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>

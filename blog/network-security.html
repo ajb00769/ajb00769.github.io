@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Practical lessons from locking down an Azure SaaS platform with VNets, private endpoints, managed identity auth, and deny-by-default network rules.">
+<title>Locking Down a SaaS Platform: Azure Network Security in Practice - Allen Jay Bercero</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="../index.html" class="nav-brand">AJB</a>
+    <button class="nav-toggle" onclick="document.querySelector('.nav-links').classList.toggle('open')" aria-label="Menu">&#9776;</button>
+    <ul class="nav-links">
+      <li><a href="../about.html">About</a></li>
+      <li><a href="../skills.html">Skills</a></li>
+      <li><a href="../experience.html">Experience</a></li>
+      <li><a href="../projects.html">Projects</a></li>
+      <li><a href="./" class="active">Blog</a></li>
+    </ul>
+  </div>
+</nav>
+<div class="page">
+  <div class="post-header">
+    <a href="./" class="back-link">&#8592; All Posts</a>
+    <h1>Locking Down a SaaS Platform: Azure Network Security in Practice</h1>
+    <div class="blog-meta">
+      <span>March 2026</span>
+      <span>Security, Azure, VNet, SOC 2</span>
+    </div>
+    <div style="margin-top: 12px;">
+      <span class="blog-tag">Security</span>
+      <span class="blog-tag">Azure</span>
+      <span class="blog-tag">VNet</span>
+      <span class="blog-tag">SOC 2</span>
+    </div>
+  </div>
+  <div class="content">
+    <div class="blog-content">
+
+      <h2>Where We Started</h2>
+      <p>Every service was publicly accessible. The database accepted connections from the internet (filtered by IP, at least). Key Vault, blob storage, and AI services all had public endpoints wide open. The only thing standing between the internet and the data was application-level authentication.</p>
+      <p>That is a common pattern for early-stage platforms. It works. It ships. But it means one misconfigured endpoint or leaked credential away from a very bad day. As the platform matured and compliance requirements came into focus, the network posture needed to change fundamentally.</p>
+
+      <h2>The VNet Migration</h2>
+      <p>The foundation of the lockdown was a virtual network with dedicated subnets per environment. Production and UAT each got their own subnet with non-overlapping CIDR ranges. A separate subnet hosts private endpoints for shared services.</p>
+      <p>Private endpoints give Azure services a private IP address inside the VNet. Instead of traffic flowing over the public internet to reach the database or storage account, it stays entirely within the virtual network. The service's public endpoint can then be disabled or restricted.</p>
+      <p>In practice, this meant creating six or more private endpoints, each with its own private DNS zone and VNet link. Terraform manages all of it. Some of the DNS zones and endpoints already existed from earlier portal-based configuration, so importing them into Terraform state was the first step. Getting the DNS zone names exactly right matters. Each Azure service type has its own <code>privatelink.*</code> zone name, and using the wrong one means resolution silently fails.</p>
+
+      <h2>Key Vault RBAC vs Access Policies</h2>
+      <p>Azure Key Vault has two authorization models: access policies and RBAC. They are mutually exclusive. When RBAC mode is enabled, access policies are silently ignored. This is not obvious from the portal, and it can lead to confusing debugging sessions where a service "should" have access based on its access policy but gets denied every time.</p>
+      <p>The fix is simple once you know the rule. With RBAC enabled, use <code>azurerm_role_assignment</code> with the "Key Vault Secrets User" role instead of <code>azurerm_key_vault_access_policy</code>. The Terraform resource for access policies will happily create without error even when RBAC is active. It just will not do anything. That silent failure is the trap.</p>
+
+      <h2>SQL: Killing Passwords Entirely</h2>
+      <p>The database originally used SQL authentication with a username and password stored in Key Vault. That works, but it means there is a password that can be leaked, needs rotation, and exists as a secret in multiple places.</p>
+      <p>Switching to Entra ID managed identity authentication eliminated passwords entirely. The container app has a managed identity. That identity gets database role assignments directly. No credentials to store, no secrets to rotate, no passwords in environment variables.</p>
+      <p>The implementation has a subtle requirement. The ORM needs to inject an access token into each database connection at connect time. In SQLAlchemy, this is done through a <code>do_connect</code> event handler that fetches a token from the managed identity and attaches it to the connection. The migration runner has its own database connection setup, so it needs the same token injection logic separately. Missing that second location means migrations fail in production while the application works fine.</p>
+
+      <h2>Deny by Default</h2>
+      <p>The final phase was flipping every service to <code>default_action = Deny</code>. Storage accounts, AI services, Key Vault. Deny all traffic by default, then explicitly allow what is needed: VNet subnets via service endpoints, specific IP ranges for developer access, and private endpoints for service-to-service communication.</p>
+      <p>One gotcha worth calling out: the standard tier of Azure Front Door is not considered a "trusted Azure service" for storage account firewall bypass. If your CDN needs to serve files from a locked-down storage account, the standard tier cannot reach it through the firewall. The premium tier supports private link origins, but the price jump is significant. The practical workaround is proxying storage requests through the API, which already has private network access to the storage account.</p>
+      <p>Each service has its own quirks with network rules. Some support VNet service endpoints, others only support private endpoints. Some have IP rules that accept CIDR ranges, others want individual addresses. Testing each service after lockdown is essential. A misconfigured network rule can silently break functionality that worked moments before.</p>
+
+      <blockquote>
+        <p><strong>Takeaway:</strong> Hope is not a security strategy. If a service does not need a public endpoint, remove it. If it needs restricted access, deny by default and allow explicitly. The time you spend configuring network rules is nothing compared to the time you will spend responding to an incident caused by an open endpoint you forgot about.</p>
+      </blockquote>
+
+    </div>
+  </div>
+  <div class="footer">
+    Allen Jay Bercero &bull; Full-Stack Cloud Engineer &bull;
+    <a href="../index.html">Portfolio</a> &bull;
+    <a href="./">Blog</a>
+    <div class="footer-social">
+      <a href="https://linkedin.com/in/allen-jay-bercero-503b79191" target="_blank" rel="noopener" aria-label="LinkedIn">
+        <svg viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+      </a>
+      <a href="https://github.com/ajb00769" target="_blank" rel="noopener" aria-label="GitHub">
+        <svg viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+      </a>
+    </div>
+  </div>
+</div>
+</body>
+</html>
